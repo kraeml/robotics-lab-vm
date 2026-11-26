@@ -350,6 +350,25 @@ Stand heute (26. November 2026) sind die ersten beiden Termine bereits verstrich
 
 ---
 
+## Häufige Fragen
+
+**Kann man eine veröffentlichte Datei durch eine neue mit gleichem Namen ersetzen?**
+Nein. So würden verschiedene Inhalte unter derselben Versionsnummer verteilt. Eine Prüfsumme macht den Austausch zwar sichtbar, verhindert ihn aber nicht. Siehe „Warum Versionsnummern nötig sind“.
+
+**Wie kehrt man zu einer alten Version zurück?**
+Den neuen Eintrag aus dem Katalog entfernen oder die Vorgängerversion wieder als neueste freigegebene Version führen. Das wirkt nur auf künftige Bezüge; laufende VMs und beschriebene Speichermedien müssen separat zurückgesetzt werden.
+
+**Wie prüfe ich eine JSON-Datei?**
+`python3 -m json.tool datei.json` prüft die Syntax. Pflichtfelder und programmspezifische Regeln prüft der Befehl nicht; dafür braucht es ein passendes Schema oder einen Test mit dem Zielprogramm.
+
+**Was ist bei Vagrant der Unterschied zwischen `metadata.json` und dem Katalog?**
+`metadata.json` liegt im Box-Archiv und beschreibt diese Box, mindestens mit dem Provider. Der externe Katalog listet Versionen und Download-Adressen auf.
+
+**Soll ich eine feste Version oder die neueste freigegebene Version verwenden?**
+Für reproduzierbare Tests eine feste Version im Vagrantfile eintragen. Ohne `box_version` bezieht Vagrant die neueste verfügbare Version. `vagrant box update` lädt eine neuere Box herunter, ändert aber keine laufende VM; diese muss dafür zerstört und neu erstellt werden.
+
+---
+
 ### Quellen (abgerufen am 26.11.2026)
 
 - Vagrant Box-Katalog: <https://developer.hashicorp.com/vagrant/docs/boxes/box_repository>
