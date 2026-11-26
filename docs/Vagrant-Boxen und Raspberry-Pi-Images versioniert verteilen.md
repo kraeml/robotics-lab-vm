@@ -39,13 +39,13 @@ Raspberry-Pi-Image:  pi-werkstatt 1.0.0
                      pi-werkstatt 1.1.0
 ```
 
-Die Nummern folgen dem verbreiteten Schema *Hauptversion.Nebenversion.Korrektur*. Welches Schema Sie wählen, ist zweitrangig. Wichtig ist, dass sich jede Freigabe eindeutig wiederfinden lässt.
+Die Nummern folgen dem verbreiteten Schema *Hauptversion.Nebenversion.Korrektur* (englisch *major.minor.patch*, auch als Semantic Versioning (SemVer) bekannt). Die Hauptversion steigt bei inkompatiblen Änderungen, die Nebenversion bei neuen Funktionen, die Korrektur bei reinen Fehlerbehebungen. Beim Erhöhen einer Stelle springen die Stellen rechts davon auf 0: Auf `1.4.2` folgt `1.4.3`, `1.5.0` oder `2.0.0`. Vagrant erwartet Box-Versionen im Format `X.Y.Z` mit positiven Ganzzahlen; Vorabversionszusätze wie `1.5.0-beta` sind dort nicht zulässig. Was in Ihrer Werkstatt als „inkompatibel" gilt, legen Sie selbst fest und halten es schriftlich fest. Das Schema selbst ist zweitrangig. Entscheidend ist, dass sich jede Freigabe eindeutig wiederfinden lässt und nie überschrieben wird.
 
 ---
 
 ## JSON in fünf Minuten
 
-JSON steht für *JavaScript Object Notation*. Trotz des Namens braucht man dafür kein JavaScript. JSON ist eine festgelegte Schreibweise, mit der Programme Daten als Text austauschen.
+JSON steht für *JavaScript Object Notation*. Trotz des Namens braucht man dafür kein JavaScript: Es ist ein sprachunabhängiges, textbasiertes **Datenformat** (standardisiert in RFC 8259), mit dem Programme Daten untereinander austauschen. Man nennt das **Serialisierung**: Strukturierte Daten werden in Text überführt und beim Empfänger wieder eingelesen (*Parsen*).
 
 ```json
 {
@@ -55,16 +55,18 @@ JSON steht für *JavaScript Object Notation*. Trotz des Namens braucht man dafü
 }
 ```
 
-So liest man das:
+So liest man das Beispiel:
 
-- `"name"` ist der **Schlüssel**, also die Bezeichnung des Feldes.
-- `"pi-werkstatt"` ist der zugehörige **Wert**.
-- Ein Doppelpunkt trennt Schlüssel und Wert. Ein Komma trennt die Einträge.
-- Geschweifte Klammern `{ }` fassen zusammengehörige Angaben zusammen. Eckige Klammern `[ ]` bilden eine Liste.
+- Die geschweiften Klammern `{ }` umschließen ein **Objekt**, also eine Sammlung zusammengehöriger Angaben.
+- `"name"` ist der **Schlüssel** (englisch *key*), die Bezeichnung des Feldes. `"pi-werkstatt"` ist der zugehörige **Wert** (*value*). Beide bilden ein **Schlüssel-Wert-Paar**, getrennt durch einen Doppelpunkt.
+- Mehrere Paare trennt man durch Kommas.
+- Eckige Klammern `[ ]` bilden ein **Array**, also eine geordnete Liste von Werten. Das Beispiel enthält keines, in Katalogdateien kommen sie häufig vor.
 
-Das Format ist streng. Schlüssel und Texte stehen in geraden doppelten Anführungszeichen. Nach dem letzten Eintrag folgt kein Komma. Kommentare wie `// Hinweis` sind nicht erlaubt.
+Als Werte sind Text (*String*), Zahl, `true`/`false`, `null`, Objekt und Array erlaubt.
 
-Schon ein überzähliges Komma reicht, damit ein Programm die ganze Datei ablehnt. Ein Mensch versteht trotzdem, was gemeint ist. Das Programm nicht.
+Die **Syntax** ist streng. Schlüssel und Texte stehen in geraden doppelten Anführungszeichen. Nach dem letzten Eintrag folgt kein Komma. Kommentare wie `// Hinweis` kennt der Standard nicht.
+
+Schon ein überzähliges Komma kann dazu führen, dass der **Parser** (das einlesende Programm) die ganze Datei ablehnt. Ein Mensch versteht trotzdem, was gemeint ist. Das Programm nicht.
 
 **Häufiges Missverständnis:** JSON legt nur die *Schreibweise* fest, nicht den *Inhalt*. Welche Schlüssel vorkommen müssen und wie sie heißen, bestimmt jedes Programm selbst. Eine JSON-Datei für Vagrant ist daher für den Raspberry Pi Imager unbrauchbar, und umgekehrt.
 
@@ -89,7 +91,7 @@ Nicht jedes Programm nutzt alle diese Felder, und jedes schreibt eigene Feldname
 
 Zur **Prüfsumme**: Sie ist eine Art Fingerabdruck einer Datei, berechnet nach einem festen Verfahren wie SHA-256. Ändert sich auch nur ein Bit der Datei, ergibt sich ein völlig anderer Wert. Stimmt die Prüfsumme nach dem Download nicht, ist die Datei beschädigt oder verändert.
 
-Vagrant unterstützt laut Dokumentation die Verfahren `md5`, `sha1`, `sha256`, `sha384` und `sha512`. Der Raspberry Pi Imager arbeitet mit SHA-256. Empfehlung: Verwenden Sie bei beiden SHA-256 oder stärker. MD5 und SHA-1 gelten als veraltet.
+Vagrant unterstützt laut Dokumentation die Verfahren `md5`, `sha1`, `sha256`, `sha384` und `sha512`. Verwenden Sie für Vagrant mindestens SHA-256; MD5 und SHA-1 gelten als veraltet. Beim Raspberry Pi Imager ist `extract_sha256` das vorgeschriebene Feld für den SHA-256-Wert des entpackten Images. Das optionale Feld `image_download_sha256` prüft zusätzlich die heruntergeladene Datei. Der Algorithmus ist im Imager-Format festgelegt.
 
 Die Prüfsumme hat eine Grenze. Sie bestätigt nur, dass die Datei zur Beschreibung passt. Hat jemand Datei *und* Katalog manipuliert, fällt das nicht auf.
 
@@ -111,9 +113,9 @@ Katalog „steuerungs-test“
  └── Version 1.1.0 → Provider virtualbox → Download-Adresse 2
 ```
 
-Ersetzt jemand die Datei hinter Adresse 1 durch einen neuen Inhalt, glauben alle weiterhin, sie hätten 1.0.0. Genau das soll die Versionierung verhindern.
+Ersetzt jemand die Datei hinter Adresse 1 durch neuen Inhalt, glauben alle weiterhin, sie hätten 1.0.0. Technisch verhindert Vagrant das nicht. Es hilft nur die Regel, veröffentlichte Dateien nie zu ersetzen. Eine Prüfsumme im Katalog macht eine Änderung zumindest sichtbar.
 
-### Für Fortgeschrittene: Aufbau des Vagrant-Katalogs
+### Optional für Fortgeschrittene: Aufbau des Vagrant-Katalogs
 
 Der folgende Katalog orientiert sich am Beispiel der Vagrant-Dokumentation (Seite „Box Repository“):
 
@@ -144,8 +146,8 @@ Die Felder `architecture` und `default_architecture` gehören zur Unterstützung
 So nutzen Sie den Katalog:
 
 - `vagrant box add` akzeptiert einen Dateipfad oder eine HTTP-Adresse zur Katalog-JSON.
-- Im Vagrantfile legt `config.vm.box_version` eine feste Version fest. **Fehlt diese Angabe, verwendet Vagrant immer die neueste Version.**
-- `config.vm.box_check_update` steht standardmäßig auf `true`. Vagrant sucht dann beim Start nach Aktualisierungen.
+- Im Vagrantfile begrenzt `config.vm.box_version` die verwendete Version. **Fehlt diese Angabe, wählt Vagrant beim Beziehen der Box die neueste verfügbare Version.**
+- `config.vm.box_check_update` steht standardmäßig auf `true`. Vagrant prüft bei `vagrant up` auf Aktualisierungen und meldet sie; es lädt sie nicht automatisch herunter und ersetzt keine laufende virtuelle Maschine. `vagrant box update` lädt die neue Box herunter. Eine bereits laufende VM übernimmt sie erst, wenn die VM zerstört und neu erstellt wird.
 - `config.vm.box_url` gibt an, wo die Box zu finden ist. Ob Sie hier direkt die Katalog-Adresse eintragen, sollten Sie mit Ihrer Vagrant-Version testen. Die Dokumentation beschreibt die Option nur allgemein.
 
 ---
@@ -177,7 +179,7 @@ Ein Lernbeispiel, das bewusst *nicht* dem echten Imager-Format folgt:
 
 Diese Datei würde Imager nicht verstehen. Sie zeigt nur, welche Art von Information in ein Repository gehört.
 
-### Für Fortgeschrittene: Aufbau eines Imager-Repositorys
+### Optional für Fortgeschrittene: Aufbau eines Imager-Repositorys
 
 Das echte Format ist in der Schema-Dokumentation des Projekts beschrieben. Pflicht ist eine Liste `os_list`. Jeder Eintrag muss laut Dokumentation diese neun Felder enthalten: `name`, `description`, `icon`, `url`, `extract_size`, `extract_sha256`, `image_download_size`, `release_date` und `devices`.
 
@@ -204,8 +206,8 @@ Die Nullen bei den Größenangaben sind Platzhalter. Eingetragen wird die tatsä
 
 Drei Unterschiede zu Vagrant fallen auf:
 
-- **Zwei Prüfsummen:** `extract_sha256` gilt für das entpackte Image, `image_download_sha256` für die komprimierte Download-Datei. Nur die erste ist Pflicht.
-- **Kein Feld `version`:** Die Version eines Images steht üblicherweise im Namen. Zusätzlich gibt es `release_date`. Das Feld `latest_version` im optionalen Block `imager` meint die Version des Imager-Programms, nicht die des Images.
+- **Zwei Prüfsummen:** `extract_sha256` gilt für das entpackte Image, `image_download_sha256` für die heruntergeladene Datei. Nur die erste ist Pflicht.
+- **Kein Feld `version`:** Eine Versionsnummer kann im Anzeigenamen stehen; das Format führt sie aber nicht als eigenes Versionsfeld. Zusätzlich gibt es `release_date`. Das Feld `latest_version` im optionalen Block `imager` meint die Version des Imager-Programms, nicht die des Images. Soll die installierte Image-Version später überprüfbar sein, muss sie zusätzlich im Image selbst dokumentiert werden.
 - **Gerätekennungen sind nicht frei wählbar:** Bezeichner wie `pi4-64bit` und `pi5-64bit` stammen aus einem Beispiel im Imager-Projekt. Die Schema-Beispiele verwenden teils andere Formen wie `pi4`. Welche Kennungen gelten, richtet sich nach den Gerätedefinitionen der verwendeten Imager-Version. Prüfen Sie das für Ihre Version.
 
 Optional ist außerdem `init_format`. Es legt fest, wie Imager Voreinstellungen wie Benutzername oder WLAN ins Image schreibt. Erlaubt sind unter anderem `systemd`, `cloudinit`, `cloudinit-rpi`, `rpi-preseed` und `none`.
@@ -235,7 +237,7 @@ Die Namen sind frei gewählt. Entscheidend ist die Aufgabenteilung. Versionierte
 
 Wer Fehler sucht oder Tests wiederholen will, braucht eine **feste Version**. Nur dann ist klar, dass alle mit demselben Stand arbeiten.
 
-Für den Alltag ist die **neueste freigegebene Version** bequemer. Vagrant wählt sie automatisch, wenn im Vagrantfile keine `box_version` steht.
+Für den Alltag ist die **neueste freigegebene Version** bequemer. Vagrant wählt sie beim Beziehen der Box automatisch, wenn im Vagrantfile keine `box_version` steht. Eine spätere Update-Prüfung meldet nur, dass eine neuere Box verfügbar ist; die laufende VM wird dadurch nicht geändert.
 
 Beides lässt sich kombinieren: Alle Versionen bleiben abrufbar, und der Katalog führt nur Versionen, die tatsächlich freigegeben sind.
 
@@ -281,11 +283,11 @@ Typische Stolperstellen:
 7. **Katalog prüfen.** Ein JSON-Validator findet Syntaxfehler. Fehlende Pflichtfelder erkennt er nur, wenn ein passendes Schema hinterlegt ist. Für Imager stellt das Projekt ein JSON-Schema bereit.
 8. **Mit einem Testgerät über den Katalog installieren.** Erst wenn das klappt, gilt die Version als freigegeben.
 
-**Kontrolle:** Ein zweites Gerät zeigt nach der Installation dieselbe Version an.
+**Kontrolle:** Bei Vagrant zeigt `vagrant box list` die lokal installierten Box-Versionen, aber nicht, welche davon eine bestimmte VM verwendet. Prüfen Sie dafür die Metadaten des Vagrant-Projekts. Beim Raspberry-Pi-Image genügt der Repository-Eintrag nicht als Nachweis der installierten Version: Dokumentieren Sie die Version zusätzlich im Image, etwa in einer Versionsdatei, und prüfen Sie sie nach dem Start.
 
 **Häufige Fehler:** ein Komma nach dem letzten Listeneintrag, eine veraltete Prüfsumme nach erneutem Hochladen, ein abgelaufener Link im Katalog, beim Imager eine fehlende Pflichtangabe wie `icon`.
 
-**Rückgängig machen:** Den neuen Eintrag aus dem Katalog entfernen. Die alte Datei ist unverändert geblieben, deshalb steht die Vorgängerversion sofort wieder bereit.
+**Version zurücknehmen:** Den neuen Eintrag aus dem Katalog entfernen oder die Vorgängerversion wieder als neueste freigegebene Version führen. Das steuert nur künftige Bezüge; bereits laufende VMs und beschriebene Speichermedien werden dadurch nicht zurückgesetzt. Dafür müssen sie separat auf die gewünschte Version zurückgeführt werden.
 
 ---
 
@@ -360,23 +362,3 @@ Stand heute (26. November 2026) sind die ersten beiden Termine bereits verstrich
 - Raspberry Pi Imager: <https://www.raspberrypi.com/documentation/computers/imager.html>
 - Imager-Schema: <https://github.com/raspberrypi/rpi-imager/blob/main/doc/schema-notes.md> und <https://github.com/raspberrypi/rpi-imager/blob/main/doc/json-schema/os-list-schema.json>
 - Imager-Releases: <https://github.com/raspberrypi/rpi-imager/releases>
-
----
-
-## Was die Prüfung ergeben hat
-
-**Bestätigt:** Die Feldnamen im Vagrant-Katalog. Die Architekturfelder ab Vagrant 2.4.0, ergänzt um `default_architecture`. Pflicht in der Box-internen `metadata.json` ist nur `provider`. Die Imager-Option `--repo` und das Feld `os_list`. Beide Programme verwenden ausschließlich JSON.
-
-**Korrigiert oder ergänzt:**
-
-- **HCP Vagrant:** Es gibt einen zusätzlichen Termin, das Ende des Supports am 2. November 2026. Als Quelle steht jetzt die offizielle Seite zur Einstellung statt der Seite zum Box-Format.
-- **Imager-Beispiel:** `icon` ist ein Pflichtfeld und fehlte. `image_download_sha256` ist optional.
-- **Imager-Oberfläche:** Der Weg *App Options → Content Repository* ist ergänzt, ebenso die aktuelle Version v2.0.12.
-- **Neu aufgenommen:** die erlaubten Prüfsummen-Verfahren bei Vagrant, das Standardverhalten ohne `box_version`, `box_check_update`, `init_format` und das offizielle JSON-Schema für Imager.
-
-**Nicht eindeutig belegt:**
-
-- Ob `config.vm.box_url` direkt auf eine Katalog-JSON zeigen kann, beschreibt die Dokumentation nicht eindeutig. Im Text steht deshalb eine Testempfehlung.
-- Die gültigen Gerätekennungen für Imager hängen von der Version ab. Prüfen Sie sie in Ihrer Version.
-
-Alle **[prüfen]**-Markierungen sind entfernt. Die Quellen stehen jetzt ohne `utm`-Parameter gesammelt am Ende.
