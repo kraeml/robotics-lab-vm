@@ -173,6 +173,13 @@ Vagrant.configure("2") do |config|
     df -h /
   SHELL
 
+  # ── Netplan-Berechtigungen absichern ───────────────────────────────────────
+  # Vagrant legt /etc/netplan/50-vagrant.yaml bei jedem Start mit Modus 644 an,
+  # was zu Warnungen von `netplan generate` führt.
+  config.vm.provision "shell", name: "fix-netplan-perms", run: "always", inline: <<~SHELL
+    chmod 600 /etc/netplan/*.yaml 2>/dev/null || true
+  SHELL
+
   # ── VirtualBox-Einstellungen ───────────────────────────────────────────────
   config.vm.provider "virtualbox" do |vb|
     vb.name = VM_NAME
@@ -201,6 +208,14 @@ Vagrant.configure("2") do |config|
 
     # Remote Desktop aus – der Desktop läuft lokal im Fenster (vb.gui)
     vb.customize ["modifyvm", :id, "--vrde", "off"]
+
+    # Paravirtualisierte Netzwerkkarten statt emulierter e1000
+    # (verhindert "e1000_watchdog hogged CPU"-Warnungen und ist performanter)
+    vb.customize ["modifyvm", :id, "--nictype1", "virtio"]
+    vb.customize ["modifyvm", :id, "--nictype2", "virtio"]
+
+    # KVM-Paravirtualisierung für stabilere Uhr/Timer im Linux-Gast
+    vb.customize ["modifyvm", :id, "--paravirtprovider", "kvm"]
   end
 
   # ── Geteilte Ordner ────────────────────────────────────────────────────────

@@ -96,3 +96,17 @@ der Weg aber weiterhin angeboten (nur mit Warnhinweis). Entscheidung
 treffen: Absatz entfernen oder klar als „nicht empfohlen" belassen.
 
 - [ ] Entscheidung fällen und umsetzen
+
+## [K-12] Box-Build: Stabilität und Boot-Warnungen bereinigen
+
+Erkenntnisse aus der Systemprüfung (29.11.2026) beim nächsten Bau der
+Vagrant-Box `ubuntu-2404-desktop` (Packer/Ansible/Image-Build) direkt
+beheben, damit jede frisch gestartete VM sauber bootet.
+
+- [ ] `/etc/systemd/system/jupyter.service`: `--ServerApp.token=""` durch `--IdentityProvider.token=""` ersetzen
+- [ ] Ungenutzte SSSD-Sockets deaktivieren (`systemctl disable sssd-{nss,autofs,pac,pam,pam-priv,ssh,sudo}.socket`)
+- [ ] NTP-Zeitsynchronisation aktivieren (`timedatectl set-ntp true`)
+- [ ] Netplan-Basisdatei absichern (`chmod 600 /etc/netplan/01-network-manager-all.yaml`)
+- [ ] `snap refresh` vor dem Verpacken der Box ausführen
+- [ ] Kernel-Strategie prüfen: ggf. Ubuntu-24.04-GA-Kernel (`linux-generic` / 6.8) statt HWE-7.0 wegen einmaliger RCU-Warning in `vboxguest 7.2.22`
+- [ ] Optional: ungenutzte Hintergrunddienste prüfen/deaktivieren (`gnome-remote-desktop`, `kerneloops`, `cups`, `cups-browsed`, `ModemManager`)
