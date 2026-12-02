@@ -9,6 +9,9 @@ separat versioniert (aktuell 26.09.11).
 ## [Unreleased]
 
 ### Vagrant
+- Virtio-Netzwerkkarten und KVM-Paravirtualisierung für VirtualBox
+  aktiviert; Netplan-YAML-Dateien werden bei jedem Provisioning auf Modus
+  600 gesetzt.
 - VM-Name per Umgebungsvariable überschreibbar (`VM_NAME=… vagrant up`,
   Default bleibt `robotics`) — Parallel-VMs (z. B. eine Build-VM neben
   der Schul-VM) kollidieren nicht mehr im VirtualBox-Manager.

@@ -22,3 +22,10 @@ erwogen, aber abgelehnt – der Fehlerfall ist stattdessen dokumentiert
 
 Bestätigt am 17.09.2026: Das lokale Verzeichnis der KI-Assistent-Dateien
 wird vom Git ausgeschlossen.
+
+## [D-04] VirtualBox-Netzwerk und Netplan absichern
+
+Virtio-Netzwerkkarten für beide Adapter und KVM-Paravirtualisierung
+konfiguriert. Netplan-YAML-Dateien bei jedem Vagrant-Provisioning auf
+Modus 600 gesetzt.
+– Erledigt am 02.12.2026; Commit `3da8693`.
