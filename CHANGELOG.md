@@ -22,8 +22,8 @@ separat versioniert (aktuell 26.09.11).
   erwähnen die Variable.
 
 ### Dokumentation
-- Neue Einstiegsempfehlung zur microSD-Karte für ROS 2 auf dem Raspberry Pi;
-  SDHC/SDXC- und Geschwindigkeitsklassen präzisiert, in der README verlinkt.
+- Raspberry-Pi-microSD-Ratgeber erweitert: Empfehlungen für ROS 2 Jazzy mit
+  Docker, 64-Bit-Systeme und Pi-Modelle ergänzt; Grenzen und Quellen präzisiert.
 - README: Fehlerbehebung für Namenskollision „A VirtualBox machine with
   the name 'robotics' already exists" in „Häufige Probleme" ergänzt –
   per Kommandozeile und VirtualBox-GUI, inkl. Aufräumen fehlgeschlagener
