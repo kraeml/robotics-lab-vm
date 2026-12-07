@@ -22,6 +22,8 @@ separat versioniert (aktuell 26.09.11).
   erwähnen die Variable.
 
 ### Dokumentation
+- Neue Einstiegsempfehlung zur microSD-Karte für ROS 2 auf dem Raspberry Pi;
+  SDHC/SDXC- und Geschwindigkeitsklassen präzisiert, in der README verlinkt.
 - README: Fehlerbehebung für Namenskollision „A VirtualBox machine with
   the name 'robotics' already exists" in „Häufige Probleme" ergänzt –
   per Kommandozeile und VirtualBox-GUI, inkl. Aufräumen fehlgeschlagener

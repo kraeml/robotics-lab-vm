@@ -412,6 +412,8 @@ WLAN, Internet) betreibst, lies unbedingt die Datei
 - [SD-Karte in VirtualBox](sd-karte-virtualbox.md) – Eine SD-Karte
   (z. B. für den Raspberry Pi Imager) per USB-Reader in die VM
   durchreichen.
+- [microSD-Karte für ROS 2 auf dem Raspberry Pi](docs/Raspberry%20Pi/microSD-Karte%20für%20ROS2%20auf%20dem%20Raspberry%20Pi.md)
+  – Einstiegsempfehlung zu Kapazität, Geschwindigkeitsklassen und Schreiblast.
 - [TODO-Board](todo.md) – Kanban-Board mit anstehenden Arbeiten und
   Hinweisen für Mitwirkende und KI-Agenten.
 - [Changelog](CHANGELOG.md) – Alle nennenswerten Änderungen am Projekt.
