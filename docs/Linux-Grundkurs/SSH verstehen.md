@@ -48,7 +48,7 @@ Vereinfacht läuft der Aufbau so ab:
 4. **Prüfung durch den Client:** Der Client prüft die Signatur und vergleicht den öffentlichen Host-Schlüssel mit einem bekannten Eintrag oder fragt beim ersten Kontakt nach.
 5. **Benutzeranmeldung:** Über den nun geschützten Kanal weist du nach, dass du dich als Benutzer anmelden darfst – zum Beispiel mit einem Passwort oder einem persönlichen Schlüssel.
 
-Aus dem gemeinsamen Geheimnis werden Sitzungsschlüssel abgeleitet. Sie schützen die übertragenen Daten. Auch eine SSH-Passwortanmeldung läuft also innerhalb der verschlüsselten Verbindung; das Passwort wird nicht im Klartext über das Netzwerk geschickt.
+Aus dem gemeinsamen Geheimnis werden Sitzungsschlüssel abgeleitet. Sie schützen die übertragenen Daten. Auch eine SSH-Passwortanmeldung läuft also innerhalb der verschlüsselten Verbindung; das Passwort wird nicht unverschlüsselt über das Netzwerk geschickt.
 
 Die SSH-Spezifikation trennt Transport, Benutzerauthentifizierung und Verbindung. Diese Liste ist eine vereinfachte Lernhilfe, nicht die vollständige Reihenfolge aller Protokollnachrichten. ([RFC 4253](https://www.rfc-editor.org/rfc/rfc4253), [RFC 4252](https://www.rfc-editor.org/rfc/rfc4252))
 
@@ -92,16 +92,18 @@ Ein **Fingerabdruck** ist ein kurzer Prüfwert des öffentlichen Host-Schlüssel
 
 ### Fingerabdruck dieser lokalen VM vergleichen
 
-Du kannst den erwarteten Fingerabdruck über die **VM-Konsole** ermitteln, also im Ubuntu-Fenster von VirtualBox. Melde dich dort als Benutzer `vagrant` an (Passwort: `vagrant`) und öffne ein Terminal. Führe in der VM aus:
+Du kannst die erwarteten Fingerabdrücke über die **VM-Konsole** ermitteln, also im Ubuntu-Fenster von VirtualBox. Melde dich dort als Benutzer `vagrant` an (Passwort: `vagrant`) und öffne ein Terminal. Führe in der VM aus:
 
 ```bash
 # In der VM, zum Beispiel im Terminal des Ubuntu-Desktops
-ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+for key in /etc/ssh/ssh_host_*_key.pub; do
+  [ -f "$key" ] && ssh-keygen -lf "$key"
+done
 ```
 
-Lass die SSH-Abfrage auf dem Host zunächst offen und vergleiche den angezeigten Fingerabdruck mit dem aus der VM-Konsole. Stimmen sie überein, kannst du die Verbindung auf dem Host bestätigen. Stimmen sie nicht überein, brich ab und kläre die Ursache.
+Lass die SSH-Abfrage auf dem Host zunächst offen. Vergleiche den Fingerabdruck und den Schlüsseltyp aus der Abfrage mit dem passenden Eintrag aus der VM-Konsole. Client und Server handeln aus, welchen gemeinsam unterstützten Host-Schlüsselalgorithmus sie verwenden. Stimmen Typ oder Fingerabdruck nicht überein, brich ab und kläre die Ursache. Stimmen beide überein, kannst du die Verbindung auf dem Host bestätigen.
 
-Diese Prüfung beruht darauf, dass du der lokalen VM-Konsole und der VM vertraust. Für einen Server in einem fremden Netzwerk brauchst du den erwarteten Fingerabdruck über einen unabhängigen, vertrauenswürdigen Kanal. Eine Abfrage über dieselbe ungeprüfte Netzwerkverbindung wäre keine unabhängige Bestätigung.
+Das ist eine lokale Laborkontrolle: Sie setzt voraus, dass dein Host, VirtualBox und die VM nicht kompromittiert sind. Für einen fremden Server brauchst du den erwarteten Fingerabdruck aus einer unabhängigen, vertrauenswürdigen Quelle. Eine Abfrage über dieselbe ungeprüfte Netzwerkverbindung wäre keine unabhängige Bestätigung.
 
 ### Unbekannter oder geänderter Schlüssel?
 
@@ -151,7 +153,7 @@ Unter Windows ist `ssh-copy-id` in Git Bash nicht unbedingt enthalten. Dann kann
 cat ~/.ssh/id_ed25519_kurs-vm.pub | ssh vagrant@192.168.33.10 'umask 077; mkdir -p ~/.ssh; cat >> ~/.ssh/authorized_keys; chmod 700 ~/.ssh; chmod 600 ~/.ssh/authorized_keys'
 ```
 
-Für diese Kurs-VM nennt die [README](../../README.md) das Passwort `vagrant` für den Benutzer `vagrant`. Verwende dieses Passwort ausschließlich in dieser Übungsumgebung, nicht auf einem echten Server. Der Befehl überträgt nur die `.pub`-Datei. Der private Schlüssel bleibt auf deinem Host.
+Für diese Kurs-VM nennt die [README](../../README.md) das Passwort `vagrant` für den Benutzer `vagrant`. Verwende dieses Passwort ausschließlich in dieser Übungsumgebung, nicht auf einem echten Server. Der Befehl überträgt nur die `.pub`-Datei. Der private Schlüssel bleibt auf deinem Host. Führe den Befehl nicht mehrfach aus, sonst kann derselbe öffentliche Schlüssel mehrfach in `authorized_keys` landen.
 
 ### 3. Anmeldung mit dem neuen Schlüssel testen
 
@@ -233,12 +235,16 @@ Wenn du das als Fortgeschrittenenübung ausprobieren möchtest, lass eine besteh
 
 - **Asymmetrische Kryptografie:** Verfahren mit zusammengehörigem privatem und öffentlichem Schlüssel.
 - **Fingerabdruck:** Kurzer Prüfwert eines öffentlichen Schlüssels.
+- **Gast:** Die virtuelle Maschine, die in VirtualBox auf dem Host läuft.
 - **Host:** Dein echter Rechner, auf dem VirtualBox und Vagrant laufen.
 - **Host-Schlüssel:** Schlüssel des Servers, der zur Prüfung seiner Identität dient.
 - **Host-Only-Netzwerk:** Privates Netzwerk zwischen Host und virtueller Maschine.
+- **Integritätsprüfung:** Prüfung, ob übertragene Daten unterwegs verändert wurden.
 - **Man-in-the-Middle (MitM):** Angriff, bei dem sich ein Angreifer zwischen Kommunikationspartner schaltet.
 - **Passphrase:** Geheime Zeichenfolge, die eine private Schlüsseldatei zusätzlich schützt.
+- **Schlüsselaustausch:** Verfahren, mit dem zwei Seiten ein gemeinsames Geheimnis berechnen.
 - **Sitzungsschlüssel:** Schlüssel, der für den Schutz einer konkreten Verbindung verwendet wird.
+- **SSH:** Secure Shell, ein Protokoll für verschlüsselte Fernzugriffe und weitere Netzwerkdienste.
 - **TOFU:** *Trust on First Use*; der beim ersten Kontakt akzeptierte Host-Schlüssel wird für spätere Vergleiche gespeichert.
 - **VM (virtuelle Maschine):** Simulierter Computer, der als Programm auf dem Host läuft.
 
@@ -250,3 +256,7 @@ Wenn du das als Fortgeschrittenenübung ausprobieren möchtest, lass eine besteh
 - [RFC 4252: SSH Authentication Protocol](https://www.rfc-editor.org/rfc/rfc4252)
 - [RFC 8731: Curve25519 and Curve448 for SSH](https://www.rfc-editor.org/rfc/rfc8731)
 - [OpenBSD-Handbuch zu `ssh-keygen`](https://man.openbsd.org/ssh-keygen)
+
+## Schlagworte
+
+SSH, OpenSSH, Kryptografie, Vagrant, Ubuntu, Linux, Git Bash, VirtualBox, Netzwerk, Sicherheit, Ed25519, Man-in-the-Middle
